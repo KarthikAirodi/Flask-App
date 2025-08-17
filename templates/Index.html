@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="text-center">
+    <h1>Welcome to Task Manager</h1>
+    <p class="lead">Organize your tasks, track your progress, and boost productivity.</p>
+    {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+    {% else %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-success">Go to Dashboard</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2>Your Tasks</h2>
+
+<form method="POST" class="mb-4">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+        {{ form.title.label(class="form-label") }}
+        {{ form.title(class="form-control") }}
+    </div>
+    <div class="mb-3">
+        {{ form.description.label(class="form-label") }}
+        {{ form.description(class="form-control") }}
+    </div>
+    <div class="form-check mb-3">
+        {{ form.completed(class="form-check-input") }}
+        {{ form.completed.label(class="form-check-label") }}
+    </div>
+    {{ form.submit(class="btn btn-primary") }}
+</form>
+
+<ul class="list-group">
+{% for task in tasks %}
+    <li class="list-group-item {% if task.completed %}list-group-item-success{% endif %}">
+        <strong>{{ task.title }}</strong><br>
+
+        <span id="desc-text-{{ task.id }}">{{ task.description }}</span>
+        <input id="desc-input-{{ task.id }}" class="form-control my-2" type="text" value="{{ task.description }}" style="display:none;">
+
+        <div class="mt-2">
+            <button class="btn btn-sm btn-warning edit-btn" data-task-id="{{ task.id }}">Edit</button>
+            <button class="btn btn-sm btn-success save-btn" data-task-id="{{ task.id }}" style="display:none;">Save</button>
+            <a class="btn btn-sm btn-danger" href="{{ url_for('delete_task', task_id=task.id) }}">Delete</a>
+        </div>
+    </li>
+{% else %}
+    <li class="list-group-item">No tasks yet.</li>
+{% endfor %}
+</ul>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            let taskId = this.dataset.taskId;
+            document.getElementById('desc-text-' + taskId).style.display = 'none';
+            document.getElementById('desc-input-' + taskId).style.display = 'block';
+            document.querySelector(`.save-btn[data-task-id="${taskId}"]`).style.display = 'inline-block';
+        });
+    });
+
+    document.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            let taskId = this.dataset.taskId;
+            let newDesc = document.getElementById('desc-input-' + taskId).value;
+
+            fetch(`/edit/${taskId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ description: newDesc })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('desc-text-' + taskId).textContent = data.description;
+                document.getElementById('desc-text-' + taskId).style.display = 'inline';
+                document.getElementById('desc-input-' + taskId).style.display = 'none';
+                btn.style.display = 'none';
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

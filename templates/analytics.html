@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h2>Analytics</h2>
+<p>Total tasks: <strong>{{ total_tasks }}</strong></p>
+<p>Completed tasks: <strong>{{ completed_tasks }}</strong></p>
+<p>Completion rate: 
+    <strong>
+    {% if total_tasks > 0 %}
+        {{ (completed_tasks / total_tasks * 100) | round(2) }}%
+    {% else %}
+        0%
+    {% endif %}
+    </strong>
+</p>
+{% endblock %}
